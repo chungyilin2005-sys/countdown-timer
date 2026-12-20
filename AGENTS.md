@@ -25,6 +25,7 @@ README.md    專案介紹與使用方式
 ## 必須遵守的限制
 
 - **維持單一檔案、不需建置**：不要引入 npm、打包工具、框架（React、Vue 等）或拆成多個檔案。直接用瀏覽器開啟 `index.html` 就要能運作，並可直接部署到 GitHub Pages。
+- **NoUploadWeb 共用頁尾是唯一的例外**：`</body>` 前的 `#nuw-footer` 和 `<script src="/shared/nuw.js" defer>` 會從同網域讀 `/tools.json`，在頁尾畫出「你可能也會用」。這兩個檔案在 `chungyilin2005-sys.github.io` repo，讀不到時頁尾只留一行回首頁連結，不影響計時功能。不要刪掉這兩行。
 - **不新增外部相依**：目前唯一的外部資源是 Google Fonts（Bricolage Grotesque），而且每個字型都有系統字型備援。不要加入其他 CDN、圖片網址或網路請求。
 - **不上傳任何使用者資料**：錄音檔只在瀏覽器內播放，不得送到任何伺服器。
 - **介面文字使用台灣繁體中文**：採台灣慣用詞（例如「資料夾」「軟體」「網路」），引號用「」，不要使用簡體或中國大陸用語。
@@ -71,6 +72,8 @@ README.md    專案介紹與使用方式
 ## localStorage 鍵值
 
 所有讀寫都經過 `store.get()`／`store.set()`（內含 try/catch，儲存失敗時不影響功能）。
+
+實際存進瀏覽器的鍵名都加上前綴 `countdown-timer:`（例如 `countdown-timer:mode`）。原因是本站所有工具都在 nouploadweb.com 同一個網域、共用同一個 localStorage，沒有前綴的 `mode`、`vol`、`rate` 會和其他工具互相蓋掉（核心燃脂計時也用過 `mode`）。`store.get()` 讀不到新鍵名時，會改讀舊的無前綴鍵名並搬過去，舊使用者的設定不會不見；舊的 `mode` 只接受 `timer`／`sleep`／`metro`，其他值當作沒有。下表寫的是不含前綴的名稱。
 
 | 鍵 | 內容 |
 |---|---|

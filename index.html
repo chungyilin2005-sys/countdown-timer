@@ -453,9 +453,21 @@ w16:"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMgAAAAAAAAAAAAAA//OEwAAAAAAAAAA
 <script>
 (function(){
 const $=s=>document.querySelector(s);
+// 鍵名前面加上「countdown-timer:」：本站所有工具在同一個網域、共用同一個 localStorage，
+// 沒有前綴的 mode、vol、rate 會和其他工具（例如核心燃脂計時也用 mode）互相蓋掉。
+// 舊版存在沒有前綴的鍵名，第一次讀不到新鍵名時從舊鍵名搬過來，使用者原本的設定不會不見。
+const STORE_PREFIX='countdown-timer:';
 const store={
-  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  get(k,d){try{
+    let v=localStorage.getItem(STORE_PREFIX+k);
+    if(v==null){
+      v=localStorage.getItem(k);
+      // 舊的 mode 可能是別的工具寫的，只接受本工具的三種模式
+      if(v!=null&&k==='mode'&&!['"timer"','"sleep"','"metro"'].includes(v)) v=null;
+      if(v!=null) localStorage.setItem(STORE_PREFIX+k,v);
+    }
+    return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(STORE_PREFIX+k,JSON.stringify(v))}catch(e){}}
 };
 const C=2*Math.PI*104;
 $('#prog').style.strokeDasharray=C;
@@ -1034,5 +1046,8 @@ setStructure(mset.groups,mset.beats);
 setMode(store.get('mode','timer'));
 })();
 </script>
+<!-- NoUploadWeb 共用頁尾：/shared/nuw.js 會在這裡畫出「你可能也會用」（讀不到時保留這行回首頁連結） -->
+<div id="nuw-footer"><p style="text-align:center;font-size:14px;margin:32px 0 16px"><a href="https://nouploadweb.com/">更多免費小工具：NoUploadWeb 首頁</a></p></div>
+<script src="/shared/nuw.js" defer></script>
 </body>
 </html>
